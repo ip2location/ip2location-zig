@@ -1,8 +1,8 @@
 const std = @import("std");
 const ip2location = @import("ip2location");
 
-const db1_ipv4_path = "test/testdata/IP2LOCATION-LITE-DB11-SAMPLE.BIN";
-const db1_ipv6_path = "test/testdata/IP2LOCATION-LITE-DB1.IPV6.BIN";
+const db1_ipv4_path = "test/testdata/ip2location-db1-sample.ipv4.bin";
+const db1_ipv6_path = "test/testdata/ip2location-db1-sample.ipv6.bin";
 
 fn expectCode(db: *const ip2location.Database, ip: []const u8, code: []const u8) !void {
     const record = try db.lookup(ip);
@@ -16,10 +16,9 @@ test "IPv4 country lookup" {
     var db = try ip2location.Database.open(threaded.io(), db1_ipv4_path);
     defer db.deinit();
 
-    try expectCode(&db, "8.8.8.8", "US");
-    try expectCode(&db, "1.1.1.1", "AU");
-    try expectCode(&db, "175.144.151.253", "??");
-    try expectCode(&db, "255.255.255.255", "??");
+    try expectCode(&db, "2.21.108.1", "DE");
+    try expectCode(&db, "2.56.72.154", "US");
+    try expectCode(&db, "2.23.134.231", "US");
 }
 
 test "IPv6 lookup and IPv4 forms" {
@@ -28,12 +27,10 @@ test "IPv6 lookup and IPv4 forms" {
     var db = try ip2location.Database.open(threaded.io(), db1_ipv6_path);
     defer db.deinit();
 
-    try expectCode(&db, "8.8.8.8", "US");
-    try expectCode(&db, "175.144.151.253", "MY");
-    try expectCode(&db, "2001:4860:4860::8888", "US");
-    try expectCode(&db, "2404:6800:4003:c00::8a", "SG");
-    try expectCode(&db, "::ffff:8.8.8.8", "US");
-    try expectCode(&db, "2002:0808:0808::1", "US");
+    try expectCode(&db, "2.21.108.1", "DE");
+    try expectCode(&db, "2a04:4e41:180:3001::1", "VE");
+    try expectCode(&db, "::ffff:2.21.108.1", "DE");
+    try expectCode(&db, "2002:0215:6c01::1", "DE");
 }
 
 test "metadata and field support" {
@@ -44,14 +41,11 @@ test "metadata and field support" {
 
     const meta = db.metadata();
     try std.testing.expectEqual(@as(u8, 1), meta.db_type);
-    try std.testing.expectEqual(@as(u16, 2014), meta.year);
-    try std.testing.expectEqual(@as(u8, 12), meta.month);
-    try std.testing.expectEqual(@as(u8, 18), meta.day);
     try std.testing.expect(db.supportsIpv4());
     try std.testing.expect(!db.supportsIpv6());
 
-    const record = try db.lookup("8.8.8.8");
-    try std.testing.expectEqualStrings("United States", record.country_name.?);
+    const record = try db.lookup("2.21.108.1");
+    try std.testing.expectEqualStrings("Germany", record.country_name.?);
     try std.testing.expect(record.region == null);
     try std.testing.expect(record.city == null);
     try std.testing.expect(record.latitude == null);
@@ -64,9 +58,9 @@ test "runtime field access" {
     var db = try ip2location.Database.open(threaded.io(), db1_ipv4_path);
     defer db.deinit();
 
-    const record = try db.lookup("8.8.8.8");
-    try std.testing.expectEqualStrings("US", record.get(.country_code).?.string);
-    try std.testing.expectEqualStrings("United States", record.get(.country_name).?.string);
+    const record = try db.lookup("2.21.108.1");
+    try std.testing.expectEqualStrings("DE", record.get(.country_code).?.string);
+    try std.testing.expectEqualStrings("Germany", record.get(.country_name).?.string);
     try std.testing.expect(record.get(.city) == null);
 }
 

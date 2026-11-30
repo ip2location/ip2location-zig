@@ -1,6 +1,8 @@
 //! Field layout of the IP2Location BIN formats, DB1 through DB26.
 //! Generated from the official IP2Location SDK column table; do not hand-edit.
 
+const std = @import("std");
+
 pub const Field = enum {
     country_code,
     country_name,
@@ -32,7 +34,7 @@ pub const Field = enum {
     as_cidr,
 };
 
-pub const field_count = @typeInfo(Field).@"enum".fields.len;
+pub const field_count = std.enums.values(Field).len;
 
 /// A field's 4-byte slot inside a record (1-based; slot 1 is the start IP).
 /// Indexed by [field][database type - 1]; 0 means the database omits it.

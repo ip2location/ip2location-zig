@@ -6,9 +6,9 @@
 //!
 //! const record = try db.lookup("175.144.151.253");
 //! std.debug.print("{s}, {s}, {s}\n", .{
-//!     record.country_code.?,
-//!     record.region.?,
-//!     record.city.?,
+//!     record.country_code orelse "-",
+//!     record.region orelse "-",
+//!     record.city orelse "-",
 //! });
 //! ```
 //!

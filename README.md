@@ -1,6 +1,6 @@
 # IP2Location Zig Library
 
-IP2Location Zig library that enables the user to find the country, region or state, city, latitude and longitude, ZIP code, time zone, Internet Service Provider (ISP) or company name, domain name, net speed, area code, weather station code, weather station name, mobile country code (MCC), mobile network code (MNC) and carrier brand, elevation, usage type, address type and IAB category by IP address.
+IP2Location Zig library that enables the user to find the country, region or state, city, latitude and longitude, ZIP code, time zone, Internet Service Provider (ISP) or company name, domain name, net speed, area code, weather station code, weather station name, mobile country code (MCC), mobile network code (MNC) and carrier brand, elevation, usage type, address type, IAB category, district, ASN, AS name, AS domain, AS usage type and AS CIDR by IP address.
 
 This library reads geo-location information from the **IP2Location BIN database** file and supports lookup for both IPv4 and IPv6 addresses.
 
@@ -10,6 +10,10 @@ To use this library, you must download the IP2Location BIN database.
 
 - Download Free IP2Location LITE databases at [https://lite.ip2location.com](https://lite.ip2location.com/)
 - Download IP2Location commercial databases at [https://www.ip2location.com](https://www.ip2location.com/developers)
+
+This product includes IP2Location LITE data available from [https://lite.ip2location.com](https://lite.ip2location.com).
+
+Developer documentation: [https://ip2location-zig.readthedocs.io/en/latest/](https://ip2location-zig.readthedocs.io/en/latest/)
 
 IP2Location and IP2Proxy use different BIN layouts. A PX file is rejected with `error.InvalidDatabase`; use the `ip2proxy` package for those.
 
@@ -45,9 +49,9 @@ pub fn main(init: std.process.Init) !void {
 
     const record = try db.lookup("175.144.151.253");
     std.debug.print("{s} {s} {s}\n", .{
-        record.country_code.?,
-        record.region.?,
-        record.city.?,
+        record.country_code orelse "-",
+        record.region orelse "-",
+        record.city orelse "-",
     });
 }
 ```
@@ -60,7 +64,7 @@ pub fn main(init: std.process.Init) !void {
 
 ## How a database is held
 
-`Database.open` memory-maps the file read-only. A multi-gigabyte database costs address space, not RAM, and each lookup touches only the pages it needs.
+`Database.open` memory-maps the file read-only. A multi-gigabyte database costs address space, not RAM, and each lookup touches only the pages it needs. To update a database, write a new file and rename it into place; overwriting the mapped file in place can crash running processes.
 
 Lookups allocate nothing. A `Record` holds slices into the database, so keep the database open while you use them. Read-only lookups are safe to run from several threads at once.
 
@@ -130,7 +134,7 @@ IPv4-mapped (`::ffff:a.b.c.d`), 6to4 (`2002::/16`) and Teredo (`2001:0000::/32`)
 zig build test
 ```
 
-The suite runs against the sample BIN files in `test/testdata` and has been cross-checked against the official IP2Location PHP SDK on DB1, DB3 and DB26, over IPv4 and IPv6.
+The suite runs against the latest DB1 sample BINs from https://github.com/ip2location/sample-databases and has been cross-checked against the official IP2Location PHP SDK on DB1, DB3 and DB26, over IPv4 and IPv6.
 
 ## SDK or Library for Other Programming Languages
 
